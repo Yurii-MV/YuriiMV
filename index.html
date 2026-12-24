@@ -21,7 +21,20 @@
 <div class="panel"><h3>Дані для замовлення</h3><form id="orderForm"><div class="formgrid">
 <div class="formgroup full"><label for="contact">Контактна особа <span class="required">*</span></label><input class="form-control" id="contact" name="contact_person" required maxlength="120" autocomplete="name"></div>
 <div class="formgroup"><label for="email">Email</label><input class="form-control" id="email" name="email" type="email" maxlength="160" autocomplete="email"></div>
-<div class="formgroup"><label for="phone">Телефон</label><input class="form-control" id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel"></div>
+<div class="formgroup">
+  <label for="phone">Телефон</label>
+  <input
+    class="form-control"
+    id="phone"
+    name="phone"
+    type="tel"
+    maxlength="30"
+    autocomplete="tel"
+    inputmode="tel"
+    placeholder="+380 67 123 45 67"
+  >
+  <small>Формат: 0671234567 або +380671234567</small>
+</div>
 <div class="formgroup full"><label for="company">Компанія (необов'язково)</label><input class="form-control" id="company" name="company_name" maxlength="160"></div>
 <div class="formgroup full"><label for="city">Місто</label><select class="form-control" id="city" name="city_id"><option value="">Не вказувати</option></select></div>
 <div class="formgroup full"><label for="notes">Коментар до замовлення</label><textarea class="form-control" id="notes" name="notes" rows="3" maxlength="1500" placeholder="Опишіть задачу або побажання"></textarea></div>
@@ -47,12 +60,45 @@ async function apiGet(){if(!API_URL){setState('Каталог ще не підк
 function renderCities(){ $('city').innerHTML='<option value="">Не вказувати</option>'+catalog.cities.map(c=>`<option value="${escapeHtml(c.city_id)}">${escapeHtml(c.city_name)}</option>`).join('') }
 function renderCategories(){const cats=[{category_id:'all',category_name:'Усі послуги'},...catalog.categories];$('categories').innerHTML=cats.map(c=>`<button class="chip ${activeCategory===c.category_id?'active':''}" data-cat="${escapeHtml(c.category_id)}">${escapeHtml(c.category_name)}</button>`).join('');$('categories').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.cat;currentPage=1;renderCategories();renderCatalog()}))}
 function filtered(){let a=catalog.services.filter(s=>(activeCategory==='all'||s.category_id===activeCategory)&&String(s.service_name).toLowerCase().includes($('search').value.trim().toLowerCase()));const sort=$('sort').value;if(sort==='name')a.sort((x,y)=>x.service_name.localeCompare(y.service_name,'uk'));if(sort==='priceAsc')a.sort((x,y)=>x.current_price-y.current_price);if(sort==='priceDesc')a.sort((x,y)=>y.current_price-x.current_price);return a}
-function renderCatalog(){const a=filtered(),size=Number($('pageSize').value)||PAGE_DEFAULT,pages=Math.max(1,Math.ceil(a.length/size));currentPage=Math.min(currentPage,pages);const rows=a.slice((currentPage-1)*size,currentPage*size);$('serviceSummary').textContent=`${a.length} послуг`;if(!rows.length){$('serviceGrid').innerHTML='';$('pagination').innerHTML='';setState('За вашим запитом послуг не знайдено.');return}hideState();$('serviceGrid').innerHTML=rows.map(s=>{const cat=catalog.categories.find(c=>c.category_id===s.category_id);return `<article class="service"><div class="cat">${escapeHtml(cat?.category_name||'Послуга')}</div><h3>${escapeHtml(s.service_name)}</h3><div class="price">${money(s.current_price)} <span class="unit">/ ${escapeHtml(s.unit_type)}</span></div><div class="addrow"><input class="qty" type="number" min="0.01" max="10000" step="0.01" value="1" aria-label="Кількість" id="qty-${escapeHtml(s.service_id)}"><button class="secondary" data-add="${escapeHtml(s.service_id)}">Додати</button></div></article>`}).join('');$('serviceGrid').querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.add,q=Number($('qty-'+id).value);if(!Number.isFinite(q)||q<=0||q>10000)return alert('Вкажіть коректну кількість від 0,01 до 10 000.');addCart(id,q)}));$('pagination').innerHTML=pages>1?Array.from({length:pages},(_,i)=>`<button class="pagebtn ${currentPage===i+1?'active':''}" data-page="${i+1}">${i+1}</button>`).join('') : ''; $('pagination').querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{currentPage=Number(b.dataset.page);renderCatalog();$('services').scrollIntoView({behavior:'smooth'})}))}
-function addCart(id,q){const s=catalog.services.find(x=>x.service_id===id);if(!s)return;const old=cart.get(id);cart.set(id,{service_id:id,name:s.service_name,unit_type:s.unit_type,price:Number(s.current_price),quantity:Math.min(10000,(old?.quantity||0)+q)});renderCart()}
-function updateQty(id,q){if(!Number.isFinite(q)||q<=0){cart.delete(id)}else{const x=cart.get(id);if(x)x.quantity=Math.min(10000,q)}renderCart()}
+function renderCatalog(){const a=filtered(),size=Number($('pageSize').value)||PAGE_DEFAULT,pages=Math.max(1,Math.ceil(a.length/size));currentPage=Math.min(currentPage,pages);const rows=a.slice((currentPage-1)*size,currentPage*size);$('serviceSummary').textContent=`${a.length} послуг`;if(!rows.length){$('serviceGrid').innerHTML='';$('pagination').innerHTML='';setState('За вашим запитом послуг не знайдено.');return}hideState();$('serviceGrid').innerHTML=rows.map(s=>{const cat=catalog.categories.find(c=>c.category_id===s.category_id);return `<article class="service"><div class="cat">${escapeHtml(cat?.category_name||'Послуга')}</div><h3>${escapeHtml(s.service_name)}</h3><div class="price">${money(s.current_price)} <span class="unit">/ ${escapeHtml(s.unit_type)}</span></div><div class="addrow"><input class="qty" type="number" min="1" max="10000" step="1" value="1" aria-label="Кількість" id="qty-${escapeHtml(s.service_id)}"><button class="secondary" data-add="${escapeHtml(s.service_id)}">Додати</button></div></article>`}).join('');$('serviceGrid').querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.add,q=Number($('qty-'+id).value);if(!Number.isInteger(q)||q<1||q>10000)return alert('Вкажіть цілу кількість від 1 до 10 000.');addCart(id,q)}));$('pagination').innerHTML=pages>1?Array.from({length:pages},(_,i)=>`<button class="pagebtn ${currentPage===i+1?'active':''}" data-page="${i+1}">${i+1}</button>`).join('') : ''; $('pagination').querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{currentPage=Number(b.dataset.page);renderCatalog();$('services').scrollIntoView({behavior:'smooth'})}))}
+function addCart(id,q){
+  if(!Number.isInteger(q)||q<1||q>10000)return alert('Кількість має бути цілим числом від 1 до 10 000.');
+  const s=catalog.services.find(x=>x.service_id===id);
+  if(!s)return;
+  const old=cart.get(id);
+  const quantity=(old?.quantity||0)+q;
+  if(quantity>10000)return alert('Максимальна кількість однієї послуги — 10 000.');
+  cart.set(id,{service_id:id,name:s.service_name,unit_type:s.unit_type,price:Number(s.current_price),quantity});
+  renderCart();
+}
+function updateQty(id,q){
+  if(!Number.isInteger(q)||q<1){
+    if(q===0)cart.delete(id);
+    renderCart();
+    return;
+  }
+
+  if(q>10000){
+    alert('Максимальна кількість однієї послуги — 10 000.');
+    return;
+  }
+
+  const x=cart.get(id);
+  if(x)x.quantity=q;
+
+  renderCart();
+}
 function renderCart(){const arr=[...cart.values()];$('cartCount').textContent=arr.reduce((n,x)=>n+x.quantity,0);$('mobileCount').textContent=arr.length;$('cartItems').innerHTML=arr.length?arr.map(x=>`<div class="cartline"><div><strong>${escapeHtml(x.name)}</strong><small>${money(x.price)} / ${escapeHtml(x.unit_type)} · ${money(x.price*x.quantity)}</small><div class="cartactions"><button class="mini" data-dec="${x.service_id}">−</button><span>${x.quantity}</span><button class="mini" data-inc="${x.service_id}">+</button><button class="mini remove" data-del="${x.service_id}">Видалити</button></div></div><b>${money(x.price*x.quantity)}</b></div>`).join(''):'<div class="empty">Кошик поки порожній. Додайте послуги з каталогу.</div>';const total=arr.reduce((n,x)=>n+x.price*x.quantity,0);$('cartTotal').textContent=money(total);$('mobileTotal').textContent=money(total);$('cartItems').querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>updateQty(b.dataset.dec,(cart.get(b.dataset.dec)?.quantity||0)-1));$('cartItems').querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>updateQty(b.dataset.inc,(cart.get(b.dataset.inc)?.quantity||0)+1));$('cartItems').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>updateQty(b.dataset.del,0))}
 function goCart(){$('cartSection').scrollIntoView({behavior:'smooth'})}
 $('search').addEventListener('input',()=>{currentPage=1;renderCatalog()});$('sort').addEventListener('change',()=>{currentPage=1;renderCatalog()});$('pageSize').addEventListener('change',()=>{currentPage=1;renderCatalog()});
-$('orderForm').addEventListener('submit',async e=>{e.preventDefault();if(!cart.size)return alert('Спочатку додайте послуги в кошик.');if(!$('email').value.trim()&&!$('phone').value.trim())return alert('Вкажіть Email або номер телефону.');if($('website').value)return; if(!API_URL)return alert('Сайт ще не підключено до Google Sheets API.');const btn=$('submitOrder');btn.disabled=true;btn.textContent='Надсилаємо…';$('formStatus').textContent='Перевіряємо дані та створюємо замовлення…';const payload={action:'createOrder',contact_person:$('contact').value.trim(),email:$('email').value.trim(),phone:$('phone').value.trim(),company_name:$('company').value.trim(),city_id:$('city').value,notes:$('notes').value.trim(),items:[...cart.values()].map(x=>({service_id:x.service_id,quantity:x.quantity})),website:$('website').value};try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Не вдалося створити замовлення');$('orderSuccess').innerHTML=`<strong>Замовлення прийнято!</strong><br>Номер замовлення: <b>${escapeHtml(d.order_id)}</b><br>Сума: <b>${money(d.order_total)}</b>`;$('orderSuccess').classList.remove('hidden');cart.clear();renderCart();$('orderForm').reset();$('formStatus').textContent='';$('orderSuccess').scrollIntoView({behavior:'smooth',block:'center'})}catch(err){alert('Не вдалося оформити замовлення: '+err.message);$('formStatus').textContent='Спробуйте ще раз або зв’яжіться зі мною іншим способом.'}finally{btn.disabled=false;btn.textContent='Оформити замовлення'}});
+$('orderForm').addEventListener('submit',async e=>{e.preventDefault();if(!cart.size)return alert('Спочатку додайте послуги в кошик.');if(!$('email').value.trim()&&!$('phone').value.trim())return alert('Вкажіть Email або номер телефону.');const phone = $('phone').value.trim();
+if (phone && !/^380\d{9}$/.test(normalizePhone(phone))) {
+  return alert('Вкажіть коректний український номер телефону, наприклад +380 67 123 45 67.');
+}if($('website').value)return; if(!API_URL)return alert('Сайт ще не підключено до Google Sheets API.');const btn=$('submitOrder');btn.disabled=true;btn.textContent='Надсилаємо…';$('formStatus').textContent='Перевіряємо дані та створюємо замовлення…';const payload={action:'createOrder',contact_person:$('contact').value.trim(),email:$('email').value.trim(),phone:phone,company_name:$('company').value.trim(),city_id:$('city').value,notes:$('notes').value.trim(),items:[...cart.values()].map(x=>({service_id:x.service_id,quantity:x.quantity})),website:$('website').value};try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Не вдалося створити замовлення');$('orderSuccess').innerHTML=`<strong>Замовлення прийнято!</strong><br>Номер замовлення: <b>${escapeHtml(d.order_id)}</b><br>Сума: <b>${money(d.order_total)}</b>`;$('orderSuccess').classList.remove('hidden');cart.clear();renderCart();$('orderForm').reset();$('formStatus').textContent='';$('orderSuccess').scrollIntoView({behavior:'smooth',block:'center'})}catch(err){alert('Не вдалося оформити замовлення: '+err.message);$('formStatus').textContent='Спробуйте ще раз або зв’яжіться зі мною іншим способом.'}finally{btn.disabled=false;btn.textContent='Оформити замовлення'}});
+function normalizePhone(value) {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (/^0\d{9}$/.test(digits)) digits = '38' + digits;
+  return digits;
+}
 $('year').textContent=new Date().getFullYear();renderCart();apiGet();if(API_URL)setInterval(apiGet,5*60*1000);
 </script></body></html>
