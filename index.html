@@ -89,7 +89,33 @@ function hideState(){ $('catalogState').classList.add('hidden') }
 async function apiGet(){if(!API_URL){setState('Каталог ще не підключено. Додайте URL Google Apps Script у налаштуваннях сайту.');return}try{const r=await fetch(API_URL+'?action=catalog',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!d.ok)throw Error(d.error||'Помилка API');catalog=d.data;renderCities();renderCategories();renderCatalog();$('updatedAt').textContent='Оновлено: '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});$('serviceSummary').textContent=`${catalog.services.length} активних послуг`;hideState()}catch(e){setState('Не вдалося завантажити каталог. Перевірте URL API та доступ до вебзастосунку.');console.error(e)}}
 function renderCities(){ $('city').innerHTML='<option value="">Не вказувати</option>'+catalog.cities.map(c=>`<option value="${escapeHtml(c.city_id)}">${escapeHtml(c.city_name)}</option>`).join('') }
 function renderCategories(){const cats=[{category_id:'all',category_name:'Усі послуги'},...catalog.categories];$('categories').innerHTML=cats.map(c=>`<button class="chip ${activeCategory===c.category_id?'active':''}" data-cat="${escapeHtml(c.category_id)}">${escapeHtml(c.category_name)}</button>`).join('');$('categories').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.cat;currentPage=1;renderCategories();renderCatalog()}))}
-function filtered(){let a=catalog.services.filter(s=>(activeCategory==='all'||s.category_id===activeCategory)&&String(s.service_name).toLowerCase().includes($('search').value.trim().toLowerCase()));const sort=$('sort').value;if(sort==='name')a.sort((x,y)=>x.service_name.localeCompare(y.service_name,'uk'));if(sort==='priceAsc')a.sort((x,y)=>x.current_price-y.current_price);if(sort==='priceDesc')a.sort((x,y)=>y.current_price-x.current_price);return a}
+function filtered(){
+  const query=$('search').value.trim().toLowerCase();
+
+  let a=catalog.services.filter(s=>{
+    const cat=catalog.categories.find(c=>c.category_id===s.category_id);
+
+    const searchable=[
+      s.service_name,
+      s.description,
+      cat?.category_name,
+      s.current_price,
+      money(s.current_price)
+    ].join(' ').toLowerCase();
+
+    return (activeCategory==='all'||s.category_id===activeCategory)
+      && searchable.includes(query);
+  });
+
+  const sort=$('sort').value;
+
+  if(sort==='name')a.sort((x,y)=>x.service_name.localeCompare(y.service_name,'uk'));
+  if(sort==='priceAsc')a.sort((x,y)=>x.current_price-y.current_price);
+  if(sort==='priceDesc')a.sort((x,y)=>y.current_price-x.current_price);
+
+  return a;
+}
+
 function renderCatalog(){
   const a=filtered(),
     size=Number($('pageSize').value)||PAGE_DEFAULT,
