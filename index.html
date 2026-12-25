@@ -17,7 +17,7 @@
 <section class="section" id="services"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Каталог</div><h2>Послуги</h2><div class="muted" id="serviceSummary">Завантаження каталогу…</div></div><div class="muted" id="updatedAt"></div></div>
 <div class="toolbar"><input id="search" type="search" placeholder="Знайти послугу…" aria-label="Пошук послуг"><select id="sort" aria-label="Сортування"><option value="default">За замовчуванням</option><option value="name">За назвою</option><option value="priceAsc">Спочатку дешевші</option><option value="priceDesc">Спочатку дорожчі</option></select><select id="pageSize" aria-label="Кількість послуг"><option value="6">6 на сторінці</option><option value="9">9 на сторінці</option><option value="12">12 на сторінці</option></select></div>
 <div class="categories" id="categories"></div><div id="catalogState" class="notice">Підключаємо каталог…</div><div class="grid" id="serviceGrid"></div><div class="pagination" id="pagination"></div></div></section>
-<section class="section" id="cartSection"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Ваш вибір</div><h2>Кошик та оформлення</h2></div></div><div class="two"><div class="panel"><h3>Обрані послуги</h3><div id="cartItems"><div class="empty">Кошик поки порожній. Додайте послуги з каталогу.</div></div><div class="total"><span>Разом</span><span id="cartTotal">0 ₴</span></div><p class="hint">Остаточна сума буде повторно перевірена за актуальними цінами під час оформлення.</p></div>
+<section class="section" id="cartSection"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Ваш вибір</div><h2>Кошик та оформлення</h2></div></div><div class="two"><div class="panel"><h3>Обрані послуги</h3><div id="cartItems"><div class="empty">Кошик поки порожній. Додайте послуги з каталогу.</div></div><div class="total"><span>Разом</span><span id="cartTotal">0 $</span></div><p class="hint">Остаточна сума буде повторно перевірена за актуальними цінами під час оформлення.</p></div>
 <div class="panel"><h3>Дані для замовлення</h3><form id="orderForm"><div class="formgrid">
 <div class="formgroup full"><label for="contact">Контактна особа <span class="required">*</span></label><input class="form-control" id="contact" name="contact_person" required maxlength="120" autocomplete="name"></div>
 <div class="formgroup"><label for="email">Email</label><input class="form-control" id="email" name="email" type="email" maxlength="160" autocomplete="email"></div>
@@ -43,7 +43,7 @@
 </div></form><div id="orderSuccess" class="success hidden" aria-live="polite"></div></div></div></div></section>
 <section class="section" id="about"><div class="wrap panel"><div class="eyebrow">YuriiMV</div><h2>Практичні цифрові рішення для бізнесу</h2><p class="muted">Допомога з автоматизацією бізнес-процесів, налаштуванням цифрових інструментів та інтеграціями.</p></div></section>
 </main><footer class="footer" id="contacts"><div class="wrap footerrow"><div><strong>YuriiMV</strong><div class="hint" style="color:#aeb9cb">Послуги та цифрові рішення</div></div><div class="hint" style="color:#aeb9cb">© <span id="year"></span> YuriiMV</div></div></footer>
-<a class="mobile-cart" href="#cartSection"><span>Кошик · <b id="mobileCount">0</b></span><b id="mobileTotal">0 ₴</b></a>
+<a class="mobile-cart" href="#cartSection"><span>Кошик · <b id="mobileCount">0</b></span><b id="mobileTotal">0 $</b></a>
 <script>
 // Вставте URL розгорнутого Google Apps Script Web App.
 const API_URL = 'https://script.google.com/macros/s/AKfycbxIDa2IIrlS9TCC1wN5Ufqqbt5RFsSkhWKxohCGp8HqRwx_TLc0_VIqjguTRoRWKOi9QA/exec';
@@ -52,7 +52,7 @@ let catalog = {categories:[],services:[],cities:[]};
 let cart = new Map();
 let activeCategory = 'all', currentPage = 1;
 const $ = id => document.getElementById(id);
-const money = n => new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2}).format(Number(n)||0)+' ₴';
+const money = n => new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2}).format(Number(n)||0)+' $';
 const escapeHtml = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setState(msg){$('catalogState').textContent=msg;$('catalogState').classList.remove('hidden')}
 function hideState(){ $('catalogState').classList.add('hidden') }
