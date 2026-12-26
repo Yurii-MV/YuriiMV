@@ -53,9 +53,8 @@
     maxlength="30"
     autocomplete="tel"
     inputmode="tel"
-    placeholder="+380 67 123 45 67"
+    placeholder="+380 12 345 67 89"
   >
-  <small style="display: none;">Формат: 0671234567 або +380671234567</small>
 </div>
 <div class="formgroup full"><label for="company">Компанія (необов'язково)</label><input class="form-control" id="company" name="company_name" maxlength="160"></div>
 <div style="display: none;" class="formgroup full"><label for="city">Місто</label><select class="form-control" id="city" name="city_id"><option value="">Не вказувати</option></select></div>
@@ -226,7 +225,13 @@ if (phone && !/^380\d{9}$/.test(normalizePhone(phone))) {
 }if($('website').value)return; if(!API_URL)return alert('Сайт ще не підключено до Google Sheets API.');const btn=$('submitOrder');btn.disabled=true;btn.textContent='Надсилаємо…';$('formStatus').textContent='Перевіряємо дані та створюємо замовлення…';const payload={action:'createOrder',contact_person:$('contact').value.trim(),email:$('email').value.trim(),phone:phone,company_name:$('company').value.trim(),city_id:$('city').value,notes:$('notes').value.trim(),items:[...cart.values()].map(x=>({service_id:x.service_id,quantity:x.quantity})),website:$('website').value};try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Не вдалося створити замовлення');$('orderSuccess').innerHTML=`<strong>Замовлення прийнято!</strong><br>Номер замовлення: <b>${escapeHtml(d.order_id)}</b><br>Сума: <b>${money(d.order_total)}</b>`;$('orderSuccess').classList.remove('hidden');cart.clear();renderCart();$('orderForm').reset();$('formStatus').textContent='';$('orderSuccess').scrollIntoView({behavior:'smooth',block:'center'})}catch(err){alert('Не вдалося оформити замовлення: '+err.message);$('formStatus').textContent='Спробуйте ще раз або зв’яжіться зі мною іншим способом.'}finally{btn.disabled=false;btn.textContent='Оформити замовлення'}});
 function normalizePhone(value) {
   let digits = String(value || '').replace(/\D/g, '');
-  if (/^0\d{9}$/.test(digits)) digits = '38' + digits;
+
+  if (/^\d{9}$/.test(digits)) {
+    digits = '380' + digits;
+  } else if (/^0\d{9}$/.test(digits)) {
+    digits = '38' + digits;
+  }
+
   return digits;
 }
 $('year').textContent=new Date().getFullYear();renderCart();apiGet();if(API_URL)setInterval(apiGet,5*60*1000);
