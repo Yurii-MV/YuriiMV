@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 768 768"
+     >
+  <defs>
+    <!-- Верхній градієнт: синій → білий -->
+    <linearGradient id="topGradient"
+                    x1="0" y1="0"
+                    x2="0" y2="369"
+                    gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#040495"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <!-- Нижній градієнт: білий → фіолетовий -->
+    <linearGradient id="bottomGradient"
+                    x1="0" y1="369"
+                    x2="0" y2="744"
+                    gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#441995"/>
+    </linearGradient>
+  </defs>
+  <!-- V -->
+  <path d="M0 0 H175 L384 195 L593 0 H768 L384 369 Z"
+        fill="url(#topGradient)"/>
+  <!-- M: фіолетова основа -->
+  <path d="M297 285.4 L384 369 L471 285.4 V666 L384 744 L297 666 Z"
+        fill="#441995"/>
+  <!-- M: центральна частина -->
+  <path d="M322 369 L384 426 L446 369 V688 L384 744 L322 688 Z"
+        fill="url(#bottomGradient)"/>
+</svg>
