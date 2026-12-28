@@ -28,7 +28,19 @@ height: 44px;
 display: block;
 flex-shrink: 0;
 }
-.brand span{color:#9caeff}.navlinks{display:flex;align-items:center;gap:22px}.navlinks a{color:#d5dbea;text-decoration:none;font-size:14px}.cart-link{border:1px solid #ffffff35;background:#ffffff12;color:white;border-radius:999px;padding:9px 14px}.count{display:inline-grid;place-items:center;min-width:21px;height:21px;margin-left:5px;border-radius:50%;background:#9caeff;color:#111a2c;font-size:12px;font-weight:800}.hero{padding:60px 0 70px;background:radial-gradient(ellipse at 85% 15%,#667eea45,transparent 35%),linear-gradient(135deg,#101827,#192641);color:white}.eyebrow{color:#aabaff;text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(36px,7vw,64px);line-height:1.04;letter-spacing:-2px;max-width:720px;margin:16px 0}.hero p{max-width:620px;color:#c4ccda;font-size:17px}.primary,.secondary,.quiet{border:0;border-radius:12px;padding:12px 18px;font-weight:750}.primary{background:linear-gradient(110deg,var(--accent),var(--accent2));color:white;box-shadow:0 8px 22px #667eea40}.secondary{background:#eef1ff;color:#3548a0}.quiet{background:transparent;border:1px solid var(--line);color:var(--ink)}.hero .primary{margin-top:14px}.section{padding:48px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}.section h2{font-size:clamp(25px,4vw,34px);letter-spacing:-1px;margin:0}.muted{color:var(--muted)}.toolbar{display:grid;grid-template-columns:1fr 220px 180px;gap:10px;margin:18px 0}.field, .toolbar input,.toolbar select,.form-control{width:100%;border:1px solid var(--line);background:white;color:var(--ink);border-radius:12px;padding:12px 13px;outline:none}
+.brand span {
+  display: inline-block;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand .white-violet {
+  background-image: linear-gradient(to bottom, #ffffff, #441995);
+}
+.brand .blue-white {
+  background-image: linear-gradient(to bottom, #040495, #ffffff);
+}
+.navlinks{display:flex;align-items:center;gap:22px}.navlinks a{color:#d5dbea;text-decoration:none;font-size:14px}.cart-link{border:1px solid #ffffff35;background:#ffffff12;color:white;border-radius:999px;padding:9px 14px}.count{display:inline-grid;place-items:center;min-width:21px;height:21px;margin-left:5px;border-radius:50%;background:#9caeff;color:#111a2c;font-size:12px;font-weight:800}.hero{padding:60px 0 70px;background:radial-gradient(ellipse at 85% 15%,#667eea45,transparent 35%),linear-gradient(135deg,#101827,#192641);color:white}.eyebrow{color:#aabaff;text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(36px,7vw,64px);line-height:1.04;letter-spacing:-2px;max-width:720px;margin:16px 0}.hero p{max-width:620px;color:#c4ccda;font-size:17px}.primary,.secondary,.quiet{border:0;border-radius:12px;padding:12px 18px;font-weight:750}.primary{background:linear-gradient(110deg,var(--accent),var(--accent2));color:white;box-shadow:0 8px 22px #667eea40}.secondary{background:#eef1ff;color:#3548a0}.quiet{background:transparent;border:1px solid var(--line);color:var(--ink)}.hero .primary{margin-top:14px}.section{padding:48px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}.section h2{font-size:clamp(25px,4vw,34px);letter-spacing:-1px;margin:0}.muted{color:var(--muted)}.toolbar{display:grid;grid-template-columns:1fr 220px 180px;gap:10px;margin:18px 0}.field, .toolbar input,.toolbar select,.form-control{width:100%;border:1px solid var(--line);background:white;color:var(--ink);border-radius:12px;padding:12px 13px;outline:none}
 @media (hover: hover) and (pointer: fine) {
   .toolbar select {
     -webkit-appearance: none;
@@ -99,7 +111,8 @@ margin:0;
   <path d="M322 369 L384 426 L446 369 V688 L384 744 L322 688 Z"
         fill="url(#bottomGradient)"/>
 </svg>
-  Yurii<span>MV</span></a><nav class="navlinks"><a href="#services">Послуги</a><a href="#about">Про мене</a><a href="#contacts">Контакти</a><button class="cart-link" onclick="goCart()">Кошик <span class="count" id="cartCount">0</span></button></nav></div>
+  Yurii<span class="white-violet">M</span><span class="blue-white">V</span>
+</a><nav class="navlinks"><a href="#services">Послуги</a><a href="#about">Про мене</a><a href="#contacts">Контакти</a><button class="cart-link" onclick="goCart()">Кошик <span class="count" id="cartCount">0</span></button></nav></div>
 <section class="hero" id="home"><div class="wrap"><div class="eyebrow">Цифрові рішення · автоматизація · AI</div><h1>Допомагаю бізнесу працювати ефективніше.</h1><p>Послуги з автоматизації процесів, інтеграції цифрових інструментів та впровадження AI-рішень. Оберіть потрібні послуги й оформіть замовлення онлайн.</p><a class="primary" href="#services" style="display:inline-block;text-decoration:none">Переглянути послуги</a></div></section></header>
 <main>
 <section class="section" id="services"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Каталог</div><h2>Послуги</h2><div class="muted" id="serviceSummary">Завантаження каталогу…</div></div><div class="muted" id="updatedAt"></div></div>
